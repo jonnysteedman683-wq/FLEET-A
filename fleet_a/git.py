@@ -60,7 +60,7 @@ class Git:
             *args,
         ]
         try:
-            proc = subprocess.run(  # nosec B603 B607 # nosemgrep: argv list, never a shell string
+            proc = subprocess.run(  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep
                 argv,
                 cwd=str(cwd or self.repo),
                 input=input,
@@ -99,7 +99,7 @@ class Git:
         Only one object is held in memory at a time. A feeder thread writes the ids so a large
         request can't deadlock against a full stdout pipe.
         """
-        proc = subprocess.Popen(  # nosec B603 B607 # nosemgrep: argv list, never a shell string
+        proc = subprocess.Popen(  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep
             ["git", "cat-file", "--batch"],
             cwd=str(self.repo),
             stdin=subprocess.PIPE,

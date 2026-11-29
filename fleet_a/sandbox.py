@@ -76,7 +76,7 @@ class ContainerSandbox:
         name = f"fleet-a-verify-{uuid.uuid4().hex[:12]}"
 
         def remove() -> None:
-            subprocess.run(  # nosec B603 B607 # nosemgrep: argv list, never a shell string
+            subprocess.run(  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep
                 [self.engine, "rm", "--force", name],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
@@ -90,7 +90,7 @@ class ContainerSandbox:
 def _works(engine: str) -> bool:
     """True if ``engine`` is installed and can reach its daemon or runtime."""
     try:
-        probe = subprocess.run(  # nosec B603 B607 # nosemgrep: argv list, never a shell string
+        probe = subprocess.run(  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep
             [engine, "info"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30, check=False
         )
     except (OSError, subprocess.TimeoutExpired):

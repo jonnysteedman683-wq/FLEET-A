@@ -245,7 +245,7 @@ def run_verify(
         return True, "no verify command configured"
     argv, cleanup = (list(command), None) if sandbox is None else sandbox.wrap(command, path)
     try:
-        proc = subprocess.Popen(  # nosec B603 B607 # nosemgrep: argv list, never a shell string
+        proc = subprocess.Popen(  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep
             argv,
             cwd=str(path),
             stdout=subprocess.PIPE,
