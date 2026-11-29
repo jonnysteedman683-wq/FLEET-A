@@ -236,7 +236,7 @@ def test_git_version_is_read_from_the_start_of_the_output(output, version):
 
 
 def test_apple_git_239_is_refused_for_the_integrator(repo, monkeypatch):
-    import subprocess as sp
+    import subprocess as sp  # nosec B404: the test fakes the result of a git call
 
     from fleet_a.git import Git
     from fleet_a.errors import GitError
