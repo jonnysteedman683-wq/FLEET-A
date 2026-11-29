@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import re
-import subprocess
+import subprocess  # nosec B404: subprocess is how FLEET-A drives git and the verify command
 import threading
 from pathlib import Path
 from typing import Iterator, Sequence
@@ -60,7 +60,7 @@ class Git:
             *args,
         ]
         try:
-            proc = subprocess.run(
+            proc = subprocess.run(  # nosec B603 B607 # nosemgrep: argv list, never a shell string
                 argv,
                 cwd=str(cwd or self.repo),
                 input=input,
@@ -99,7 +99,7 @@ class Git:
         Only one object is held in memory at a time. A feeder thread writes the ids so a large
         request can't deadlock against a full stdout pipe.
         """
-        proc = subprocess.Popen(
+        proc = subprocess.Popen(  # nosec B603 B607 # nosemgrep: argv list, never a shell string
             ["git", "cat-file", "--batch"],
             cwd=str(self.repo),
             stdin=subprocess.PIPE,

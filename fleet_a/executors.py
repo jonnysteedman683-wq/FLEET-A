@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import os
 import signal
-import subprocess
+import subprocess  # nosec B404: subprocess is how FLEET-A drives git and the verify command
 import threading
 import time
 from dataclasses import dataclass
@@ -104,7 +104,7 @@ class ClaudeCodeExecutor:
             return ExecResult(ok=False, error="no budget reserved for this call", retryable=False)
         env = {**os.environ, **(self.env or {})}
         try:
-            proc = subprocess.Popen(
+            proc = subprocess.Popen(  # nosec B603 B607 # nosemgrep: argv list, never a shell string
                 self.argv(request),
                 cwd=str(request.cwd),
                 stdin=subprocess.PIPE,
