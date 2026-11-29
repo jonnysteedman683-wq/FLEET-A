@@ -40,7 +40,7 @@ def config(**kw) -> FleetConfig:
 
 
 def git(cwd: Path, *args: str) -> str:
-    return subprocess.run(  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep
+    return subprocess.run(  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
         ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
         cwd=cwd,
         check=True,

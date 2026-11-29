@@ -104,7 +104,7 @@ class ClaudeCodeExecutor:
             return ExecResult(ok=False, error="no budget reserved for this call", retryable=False)
         env = {**os.environ, **(self.env or {})}
         try:
-            proc = subprocess.Popen(  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep
+            proc = subprocess.Popen(  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
                 self.argv(request),
                 cwd=str(request.cwd),
                 stdin=subprocess.PIPE,
