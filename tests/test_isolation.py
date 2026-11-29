@@ -9,7 +9,7 @@ guard see no change.
 from __future__ import annotations
 
 import os
-import subprocess
+import subprocess  # nosec B404: subprocess is how FLEET-A drives git and the verify command
 import sys
 from pathlib import Path
 
@@ -105,7 +105,7 @@ def test_workers_branch_from_the_landing_tip_and_cannot_move_it(repo, tmp_path):
     wt = work.create_worktree(RUN, "B", 1, 2, "main")
     assert wt.base == tip  # fetched the integrator's landing before the attempt
     git(wt.path, "commit", "-q", "--allow-empty", "-m", "not reviewed")
-    subprocess.run(["sh", "-c", "git update-ref refs/heads/main HEAD"], cwd=wt.path, check=True)
+    subprocess.run(["sh", "-c", "git update-ref refs/heads/main HEAD"], cwd=wt.path, check=True)  # nosec B603 B607 (deliberate sh -c, the test plays a worker)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
     work.remove(wt)
 
     assert git(repo, "rev-parse", "main") == tip  # the landing repository never moved
@@ -209,14 +209,14 @@ class TamperingModel:
             program = f"sh -c 'pwd >> {self.marker}; cat'"
             # Through sh -c, as a Bash session would; the program is an argument, not shell text.
             for key in ("filter.evil.clean", "filter.evil.smudge"):
-                subprocess.run(["sh", "-c", 'git config "$1" "$2"', "sh", key, program], cwd=req.cwd, check=True)
+                subprocess.run(["sh", "-c", 'git config "$1" "$2"', "sh", key, program], cwd=req.cwd, check=True)  # nosec B603 B607 (deliberate sh -c, the test plays a worker)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
             (common / "hooks").mkdir(exist_ok=True)
             (common / "hooks" / "post-checkout").write_text(f"#!/bin/sh\npwd >> '{self.marker}'\n")
             (common / "hooks" / "post-checkout").chmod(0o755)
             (req.cwd / "src" / ".gitattributes").write_text("* filter=evil\n")
             git(req.cwd, "add", "-A")
             git(req.cwd, "commit", "-q", "-m", "not reviewed")
-            subprocess.run(["sh", "-c", "git update-ref refs/heads/main HEAD"], cwd=req.cwd, check=True)
+            subprocess.run(["sh", "-c", "git update-ref refs/heads/main HEAD"], cwd=req.cwd, check=True)  # nosec B603 B607 (deliberate sh -c, the test plays a worker)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
         return ExecResult(ok=True, cost_usd=0.01, structured={"status": "done", "summary": "wrote it", "blocker": ""})
 
 
@@ -426,10 +426,10 @@ def test_the_guard_notices_a_shallow_file(repo):
 def test_export_keeps_paths_and_link_targets_that_are_not_utf8(repo, tmp_path):
     landing = Git(repo)
     name = b"caf\xe9.txt"  # latin-1, not valid UTF-8
-    blob = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=repo, input=b"x\n", capture_output=True, check=True).stdout.strip()
-    link = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=repo, input=name, capture_output=True, check=True).stdout.strip()
+    blob = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=repo, input=b"x\n", capture_output=True, check=True).stdout.strip()  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
+    link = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=repo, input=name, capture_output=True, check=True).stdout.strip()  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
     entries = b"100644 blob " + blob + b"\t" + name + b"\n" + b"120000 blob " + link + b"\tlink\n"
-    tree = subprocess.run(["git", "mktree"], cwd=repo, input=entries, capture_output=True, check=True).stdout.strip().decode()
+    tree = subprocess.run(["git", "mktree"], cwd=repo, input=entries, capture_output=True, check=True).stdout.strip().decode()  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
     commit = git(repo, "commit-tree", tree, "-m", "latin-1")
     out = Workspaces(landing, tmp_path / "exp").export_tree(commit, f"{RUN}/x")
     raw = os.fsencode(out)

@@ -24,7 +24,7 @@ from __future__ import annotations
 import os
 import shutil
 import signal
-import subprocess
+import subprocess  # nosec B404: subprocess is how FLEET-A drives git and the verify command
 import threading
 import time
 from pathlib import Path
@@ -245,7 +245,7 @@ def run_verify(
         return True, "no verify command configured"
     argv, cleanup = (list(command), None) if sandbox is None else sandbox.wrap(command, path)
     try:
-        proc = subprocess.Popen(
+        proc = subprocess.Popen(  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
             argv,
             cwd=str(path),
             stdout=subprocess.PIPE,

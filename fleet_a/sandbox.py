@@ -16,7 +16,7 @@ from __future__ import annotations
 import logging
 import os
 import shutil
-import subprocess
+import subprocess  # nosec B404: subprocess is how FLEET-A drives git and the verify command
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -76,7 +76,7 @@ class ContainerSandbox:
         name = f"fleet-a-verify-{uuid.uuid4().hex[:12]}"
 
         def remove() -> None:
-            subprocess.run(
+            subprocess.run(  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
                 [self.engine, "rm", "--force", name],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
@@ -90,7 +90,7 @@ class ContainerSandbox:
 def _works(engine: str) -> bool:
     """True if ``engine`` is installed and can reach its daemon or runtime."""
     try:
-        probe = subprocess.run(
+        probe = subprocess.run(  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
             [engine, "info"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30, check=False
         )
     except (OSError, subprocess.TimeoutExpired):

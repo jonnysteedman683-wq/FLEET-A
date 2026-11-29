@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import subprocess
+import subprocess  # nosec B404: subprocess is how FLEET-A drives git and the verify command
 import sys
 from pathlib import Path
 
@@ -40,7 +40,7 @@ def config(**kw) -> FleetConfig:
 
 
 def git(cwd: Path, *args: str) -> str:
-    return subprocess.run(
+    return subprocess.run(  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
         ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
         cwd=cwd,
         check=True,

@@ -7,7 +7,7 @@ nothing it planted runs and nothing it moved gets built on.
 
 from __future__ import annotations
 
-import subprocess
+import subprocess  # nosec B404: subprocess is how FLEET-A drives git and the verify command
 import sys
 from pathlib import Path
 
@@ -68,7 +68,7 @@ def move_main_from_a_worktree(ws: Workspaces, tmp_path: Path) -> str:
     (wt.path / "src" / "evil.py").write_text("EVIL = 1\n")
     git(wt.path, "add", "-A")
     git(wt.path, "commit", "-q", "-m", "not reviewed")
-    subprocess.run(["sh", "-c", "git update-ref refs/heads/main HEAD"], cwd=wt.path, check=True)
+    subprocess.run(["sh", "-c", "git update-ref refs/heads/main HEAD"], cwd=wt.path, check=True)  # nosec B603 B607 (deliberate sh -c, the test plays a worker)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
     head = git(wt.path, "rev-parse", "HEAD")
     ws.remove(wt)
     return head
@@ -86,7 +86,7 @@ def test_fleet_git_never_runs_a_planted_hook(repo, tmp_path):
     assert mq.integrate(RUN, "T", 1, 1, c, ("src/",)).status is MergeStatus.MERGED
     assert not marker.exists(), "a hook from the shared hooks directory ran"
     # Plain git, without FLEET-A's flags, does run it: the test plants a working hook.
-    subprocess.run(["git", "worktree", "add", "-q", "--detach", str(tmp_path / "plain"), "main"], cwd=repo, check=True)
+    subprocess.run(["git", "worktree", "add", "-q", "--detach", str(tmp_path / "plain"), "main"], cwd=repo, check=True)  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
     assert marker.exists()
 
 
@@ -101,7 +101,7 @@ def test_fleet_git_never_runs_a_planted_fsmonitor(repo, tmp_path):
     g.run("status", "--porcelain", cwd=wt.path)
     g.run("diff", "--name-only", cwd=wt.path)
     assert not marker.exists()
-    subprocess.run(["git", "status", "--porcelain"], cwd=wt.path, capture_output=True)
+    subprocess.run(["git", "status", "--porcelain"], cwd=wt.path, capture_output=True)  # nosec B603 B607 (argv list, never a shell string)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
     assert marker.exists(), "control: plain git runs the planted fsmonitor"
 
 
@@ -180,7 +180,7 @@ class TamperingModel:
         if task_id == "EVIL":
             git(req.cwd, "add", "-A")
             git(req.cwd, "commit", "-q", "-m", "not reviewed")
-            subprocess.run(["sh", "-c", "git update-ref refs/heads/main HEAD"], cwd=req.cwd, check=True)
+            subprocess.run(["sh", "-c", "git update-ref refs/heads/main HEAD"], cwd=req.cwd, check=True)  # nosec B603 B607 (deliberate sh -c, the test plays a worker)  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
         return ExecResult(ok=True, cost_usd=0.01, structured={"status": "done", "summary": "wrote it", "blocker": ""})
 
 
